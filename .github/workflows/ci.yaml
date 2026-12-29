@@ -10,7 +10,12 @@ on:
 
 jobs:
   test:
-    runs-on: ${{ matrix.os }}
+    # Keep the matrix labels used by required checks. Ubuntu 26.04 lacks
+    # setup-python builds for Python 3.8 and 3.9.
+    runs-on: >-
+      ${{ matrix.os == 'ubuntu-latest' &&
+          (matrix.python-version == '3.8' || matrix.python-version == '3.9') &&
+          'ubuntu-24.04' || matrix.os }}
 
     strategy:
       matrix:
