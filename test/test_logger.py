@@ -106,6 +106,22 @@ def test_logger_file_location():
     logger.close()
 
 
+@pytest.mark.parametrize("message",
+                         ["first\r\nsecond\r\n", "a\nb", r"literal \n", ""])
+def test_logger_pretty_string(message):
+    string_capture = io.StringIO()
+    with redirect_stdout(string_capture):
+        logger = Logger(app_name="test_logger", stream_color=False)
+        try:
+            logger.pretty(Logger.INFO, message)
+        finally:
+            logger.close()
+
+    output = string_capture.getvalue()
+    assert "test_logger|test_logger_pretty_string|> test_logger.py" in output
+    assert output.endswith(" -> " + message + "\n")
+
+
 def test_logger_pprint():
     string_capture = io.StringIO()
     with redirect_stdout(string_capture):

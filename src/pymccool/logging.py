@@ -199,11 +199,14 @@ class Logger:
 
     def pretty(self, loglevel: int, object, *args, **kwargs):
         """
-        Pretty logging for nested objects
+        Pretty-print nested objects and log strings as a single message.
         Use Logger.INFO/DEBUG/VERBOSE etc. for loglevel
         """
 
-        formatted_record = pprint.pformat(object, indent=4).split("\n")
+        if isinstance(object, str):
+            formatted_record = [object]
+        else:
+            formatted_record = pprint.pformat(object, indent=4).split("\n")
         for line in formatted_record:
             self._logger.log(loglevel, line, stacklevel=2, *args, **kwargs)
 
